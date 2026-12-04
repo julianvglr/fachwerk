@@ -1,7 +1,7 @@
 /* ============================================================
    Fachwerk (eigenständige Fassung) — Farben und Grundwerte
    ============================================================
-   Ersetzt das loop-Design: hell oder dunkel nach Systemeinstellung,
+   Hell oder dunkel nach Systemeinstellung,
    dieselben Namen (--bg, --text, --accent …), die style.css erwartet.
    ============================================================ */
 
@@ -48,7 +48,7 @@
 html { -webkit-text-size-adjust: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 
-/* Ohne loop-Zurück-Knopf oben kein Abstand nötig */
+/* Kein Zurück-Knopf oben, also kein Abstand nötig */
 .fw-app { padding-top: 0 !important; }
 .fw-fuss { max-width: 1500px; margin: 28px auto 0; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
 .fw-fuss a { color: inherit; }
