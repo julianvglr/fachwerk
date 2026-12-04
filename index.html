@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fachwerk">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fachwerk – Stabkräfte berechnen</title>
+    <meta name="description" content="Ebene und räumliche Fachwerke zeichnen und berechnen: Stab- und Lagerkräfte, statische Bestimmtheit, Rechenweg mit Knotenschnitt und Ritterschnitt.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="eigen.css?v=7be372da39">
+    <link rel="stylesheet" href="style.css?v=8e4f640dad">
+    
+    <script type="importmap">
+        { "imports": { "three": "./lib/three/three.module.min.js", "three/addons/": "./lib/three/addons/" } }
+    </script>
+</head>
+<body>
+
+    <div class="fw-app">
+        <div class="fw-kopf">
+            <h1 id="titel">Fachwerk</h1>
+            <div class="fw-schalter" role="tablist" aria-label="Dimension">
+                <button type="button" data-dim="2" class="an">2D</button>
+                <button type="button" data-dim="3">3D</button>
+            </div>
+            <button type="button" class="fw-knopf" id="dateiBtn">Datei</button>
+        </div>
+
+        <div class="fw-werkzeuge" id="werkzeuge" role="toolbar" aria-label="Werkzeuge"></div>
+
+        <div class="fw-haupt">
+            <div class="fw-flaeche" id="flaeche">
+                <svg id="bild" xmlns="http://www.w3.org/2000/svg"></svg>
+                <canvas id="leinwand" hidden></canvas>
+                <div id="etiketten" class="fw-etiketten" hidden></div>
+                <div class="fw-ecke">
+                    <button type="button" id="rueckBtn" aria-label="Rückgängig" title="Rückgängig (⌘Z)"></button>
+                    <button type="button" id="vorBtn" aria-label="Wiederholen" title="Wiederholen (⇧⌘Z)"></button>
+                    <button type="button" id="einpassenBtn" aria-label="Alles zeigen" title="Alles zeigen"></button>
+                </div>
+                <div class="fw-legende" id="legende"></div>
+                <div class="fw-tipp" id="tipp"></div>
+            </div>
+            <div class="fw-seite">
+                <div id="status"></div>
+                <div id="inspektor"></div>
+                <div class="fw-reiter" role="tablist">
+                    <button type="button" data-tab="ergebnis" class="an">Ergebnis</button>
+                    <button type="button" data-tab="eingabe">Eingabe</button>
+                    <button type="button" data-tab="rechenweg">Rechenweg</button>
+                    <button type="button" data-tab="optionen">Optionen</button>
+                </div>
+                <div id="tabInhalt"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fw-blatt" id="dateiBlatt" hidden>
+        <div class="fw-blatt-inhalt">
+            <h2>Datei</h2>
+            <div class="fw-zeile">
+                <input id="nameFeld" class="fw-eingabe" placeholder="Name des Fachwerks">
+                <button type="button" class="fw-knopf haupt" id="speichernBtn">Speichern</button>
+            </div>
+            <div class="fw-zeile">
+                <button type="button" class="fw-knopf" data-neu="2">Neu (2D)</button>
+                <button type="button" class="fw-knopf" data-neu="3">Neu (3D)</button>
+            </div>
+            <div class="fw-zeile">
+                <button type="button" class="fw-knopf" id="dateiExportBtn">Als Datei speichern</button>
+                <label class="fw-knopf">Datei öffnen<input type="file" id="dateiImport" accept=".json,application/json" hidden></label>
+                <button type="button" class="fw-knopf" id="linkBtn">Link teilen</button>
+            </div>
+            <h3>Gespeichert</h3>
+            <div id="gespeichert" class="fw-liste"></div>
+            <h3>Träger-Baukasten</h3>
+            <div class="fw-baukasten">
+                <label class="fw-feld">Art<select id="tArt" class="fw-eingabe"><option value="pratt">Pratt</option><option value="howe">Howe</option><option value="warren">Warren</option></select></label>
+                <label class="fw-feld">Felder<input id="tN" class="fw-eingabe" inputmode="numeric" value="4"></label>
+                <label class="fw-feld">Feldlänge<input id="tA" class="fw-eingabe" inputmode="decimal" value="2"></label>
+                <label class="fw-feld">Höhe<input id="tH" class="fw-eingabe" inputmode="decimal" value="1,5"></label>
+                <label class="fw-feld">Last je Knoten<input id="tF" class="fw-eingabe" inputmode="decimal" value="10"></label>
+                <button type="button" class="fw-knopf haupt" id="traegerBtn">Bauen</button>
+            </div>
+            <h3>Beispiele</h3>
+            <div id="beispiele" class="fw-liste"></div>
+            <h3>Python-Eingabe</h3>
+            <p class="fw-klein">Die .py-Datei wählen oder den Text mit <code>koord = …</code>, <code>staebe = …</code>, <code>lagerreaktionen = …</code>, <code>last = …</code> einfügen.</p>
+            <textarea id="pyText" class="fw-eingabe fw-code" rows="5" placeholder="koord = np.array([[0.,0.], [1.,0.], …])"></textarea>
+            <div class="fw-zeile">
+                <label class="fw-knopf">.py-Datei wählen<input type="file" id="pyDatei" accept=".py,.txt" hidden></label>
+                <select id="pyNr" class="fw-eingabe" hidden></select>
+                <button type="button" class="fw-knopf haupt" id="pyLadenBtn">Einlesen</button>
+            </div>
+            <div class="fw-zeile">
+                <button type="button" class="fw-knopf" id="pyExportBtn">Als Python kopieren</button>
+            </div>
+            <div class="fw-zeile rechts"><button type="button" class="fw-knopf" id="dateiZuBtn">Schließen</button></div>
+        </div>
+    </div>
+
+    <footer class="fw-fuss">Rechnet komplett in deinem Browser – nichts wird hochgeladen. Gespeicherte Fachwerke bleiben auf diesem Gerät; zum Weitergeben „Datei“ → „Als Datei speichern“ oder „Link teilen“. Ohne Gewähr: Ergebnisse für Klausur und Praxis selbst prüfen.</footer>
+
+    <div class="fw-toast" id="toast" hidden></div>
+
+    <script src="loeser.js?v=579eab2dde"></script>
+    <script src="beispiele.js?v=4539358526"></script>
+    <script src="handrechnung.js?v=9293da1ec7"></script>
+    <script src="ablage-lokal.js?v=b43e7180b4"></script>
+    <script type="module" src="main.js?v=c4243df50b"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* ============================================================
+   Fachwerk (eigenständige Fassung) — Farben und Grundwerte
+   ============================================================
+   Ersetzt das loop-Design: hell oder dunkel nach Systemeinstellung,
+   dieselben Namen (--bg, --text, --accent …), die style.css erwartet.
+   ============================================================ */
+
+:root {
+    color-scheme: dark;
+    --ctp-base: #1e1e2e; --ctp-mantle: #181825; --ctp-crust: #11111b;
+    --ctp-surface0: #313244; --ctp-text: #cdd6f4; --ctp-subtext0: #a6adc8; --ctp-overlay0: #6c7086;
+    --ctp-mauve: #cba6f7; --ctp-red: #f38ba8; --ctp-peach: #fab387; --ctp-yellow: #f9e2af;
+    --ctp-green: #a6e3a1; --ctp-teal: #94e2d5; --ctp-sapphire: #74c7ec; --ctp-blue: #89b4fa;
+    --panel-raw: 38, 38, 58;
+    --overlay-raw: 255, 255, 255;
+    --accent: var(--ctp-blue);
+    --accent-contrast: var(--ctp-crust);
+}
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --ctp-base: #eff1f5; --ctp-mantle: #e6e9ef; --ctp-crust: #dce0e8;
+        --ctp-surface0: #ccd0da; --ctp-text: #4c4f69; --ctp-subtext0: #6c6f85; --ctp-overlay0: #8c8fa1;
+        --ctp-mauve: #8839ef; --ctp-red: #d20f39; --ctp-peach: #fe640b; --ctp-yellow: #df8e1d;
+        --ctp-green: #40a02b; --ctp-teal: #179299; --ctp-sapphire: #209fb5; --ctp-blue: #1e66f5;
+        --panel-raw: 255, 255, 255;
+        --overlay-raw: 0, 0, 0;
+        --accent-contrast: #ffffff;
+    }
+}
+:root {
+    --bg: var(--ctp-base);
+    --panel: rgba(var(--panel-raw), 1);
+    --surface: rgba(var(--overlay-raw), 0.06);
+    --surface-hover: rgba(var(--overlay-raw), 0.12);
+    --border: rgba(var(--overlay-raw), 0.10);
+    --border-strong: rgba(var(--overlay-raw), 0.18);
+    --text: var(--ctp-text);
+    --text-dim: var(--ctp-subtext0);
+    --text-muted: var(--ctp-overlay0);
+    --ok: var(--ctp-green);
+    --info: var(--ctp-sapphire);
+    --danger: var(--ctp-red);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-pill: 999px;
+}
+html { -webkit-text-size-adjust: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Ohne loop-Zurück-Knopf oben kein Abstand nötig */
+.fw-app { padding-top: 0 !important; }
+.fw-fuss { max-width: 1500px; margin: 28px auto 0; color: var(--text-muted); font-size: 12.5px; line-height: 1.5; }
+.fw-fuss a { color: inherit; }
